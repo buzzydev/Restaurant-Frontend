@@ -18,7 +18,7 @@ Ilova odatda `http://localhost:5173` manzilida ochiladi.
 
 - **Jonli Railway backend uchun:**
   ```env
-  VITE_API_URL=https://api-restaur.up.railway.app
+  VITE_API_URL=https://restaurant-drf.up.railway.app
   ```
 - **Mahalliy Django backend uchun:**
   ```env
@@ -40,5 +40,5 @@ npm run preview
 2. Vercel yoki Netlify saytida **New Project** tugmasini bosing va repository ni tanlang.
 3. **Root Directory** sifatida `frontend` ni ko'rsating.
 4. Build buyrug'i: `npm run build`, chiqish papkasi: `dist`.
-5. **Environment Variables** bo'limiga `VITE_API_URL=https://api-restaur.up.railway.app` qo'shing.
+5. **Environment Variables** bo'limiga `VITE_API_URL=https://restaurant-drf.up.railway.app` qo'shing.
 6. Deploy tugmasini bosing. SPA marshrutlari (`/login`, `/orders/1` va h.k.) to'g'ri ishlashi uchun `vercel.json` yoki Netlify `_redirects` qo'shishingiz mumkin.

@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Backend manzili faqat shu faylda .env dan o'qiladi
-const BASE_URL = import.meta.env.VITE_API_URL || 'https://api-restaur.up.railway.app';
+// Backend manzili faqat shu faylda .env dan o'qiladi (dev rejimida CORS muammosiz ishlashi uchun Vite proxy orqali)
+const RAW_API_URL = (import.meta.env.VITE_API_URL || 'https://restaurant-drf.up.railway.app').replace(/\/+$/, '');
+const BASE_URL = import.meta.env.DEV ? '' : RAW_API_URL;
 
 const ACCESS_KEY = 'lazzat_access_token';
 const REFRESH_KEY = 'lazzat_refresh_token';
