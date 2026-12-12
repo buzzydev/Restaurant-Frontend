@@ -2,6 +2,8 @@ import { Link, NavLink } from 'react-router-dom';
 
 const ADMIN_LINKS = [
   { to: '/admin/dishes', label: 'Taomlar', icon: 'lunch_dining' },
+  { to: '/admin/categories', label: 'Kategoriyalar', icon: 'category' },
+  { to: '/admin/images', label: 'Rasmlar', icon: 'image' },
   { to: '/admin/orders', label: 'Buyurtmalar', icon: 'receipt_long' },
 ];
 
@@ -75,7 +77,7 @@ export default function AdminSidebar() {
           <span className="font-headline text-title-md text-light-on-surface">Lazzat Admin</span>
         </Link>
 
-        <nav aria-label="Mobil admin navigatsiya" className="flex items-center gap-2">
+        <nav aria-label="Mobil admin navigatsiya" className="flex flex-wrap items-center gap-1.5">
           {ADMIN_LINKS.map((item) => (
             <NavLink
               key={item.to}

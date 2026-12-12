@@ -15,6 +15,8 @@ import OrderDetail from './pages/OrderDetail';
 import Cards from './pages/Cards';
 import Profile from './pages/Profile';
 import AdminDishes from './pages/admin/AdminDishes';
+import AdminCategories from './pages/admin/AdminCategories';
+import AdminImages from './pages/admin/AdminImages';
 import AdminOrders from './pages/admin/AdminOrders';
 import NotFound from './pages/NotFound';
 
@@ -86,6 +88,22 @@ export default function App() {
                 element={
                   <AdminRoute>
                     <AdminDishes />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/categories"
+                element={
+                  <AdminRoute>
+                    <AdminCategories />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/images"
+                element={
+                  <AdminRoute>
+                    <AdminImages />
                   </AdminRoute>
                 }
               />

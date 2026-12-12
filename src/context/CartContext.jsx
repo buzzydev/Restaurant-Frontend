@@ -25,12 +25,14 @@ export function CartProvider({ children }) {
     }
   }, [items]);
 
-  const addItem = useCallback((dish, categoryName = '') => {
+  const addItem = useCallback((dish, categoryName = '', imageUrl = '') => {
     setItems((prev) => {
       const existing = prev.find((item) => item.dish === dish.id);
       if (existing) {
         return prev.map((item) =>
-          item.dish === dish.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.dish === dish.id
+            ? { ...item, quantity: item.quantity + 1, imageUrl: item.imageUrl || imageUrl }
+            : item
         );
       }
       return [
@@ -40,6 +42,7 @@ export function CartProvider({ children }) {
           name: dish.name,
           price: Number(dish.price) || 0,
           categoryName: categoryName || '',
+          imageUrl: imageUrl || '',
           quantity: 1,
         },
       ];

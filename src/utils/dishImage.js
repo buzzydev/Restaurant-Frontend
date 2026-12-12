@@ -1,5 +1,7 @@
+import { API_ORIGIN } from '../api/axios';
+
 // Taom nomi yoki ID si asosida deterministik iliq gradient va belgi tanlash
-// (API da rasm maydoni yo'q va tashqi linklarga bog'lanib qolmaslik uchun)
+// (rasm yuklanmaganda yoki xato berganda zaxira ko'rinish sifatida ishlaydi)
 const DISH_THEMES = [
   { from: '#FDBA74', to: '#F97316', badge: '#FFF7ED', emoji: '🍲' },
   { from: '#FDE68A', to: '#F59E0B', badge: '#FFFBEB', emoji: '🍛' },
@@ -39,4 +41,45 @@ export function getDishVisual(dish) {
     hash = (hash * 31 + name.charCodeAt(i)) % 997;
   }
   return DISH_THEMES[Math.abs(hash) % DISH_THEMES.length];
+}
+
+// Backenddan kelgan rasm URL ini to'g'ri manzilga aylantirish (http -> https va nisbiy /media yo'llari)
+export function resolveMediaUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    if (API_ORIGIN.startsWith('https://')) {
+      const httpOrigin = API_ORIGIN.replace(/^https:/i, 'http:');
+      if (trimmed.startsWith(httpOrigin)) {
+        return `${API_ORIGIN}${trimmed.slice(httpOrigin.length)}`;
+      }
+    }
+    return trimmed;
+  }
+
+  if (trimmed.startsWith('/')) {
+    return import.meta.env.DEV ? trimmed : `${API_ORIGIN}${trimmed}`;
+  }
+
+  return import.meta.env.DEV ? `/${trimmed}` : `${API_ORIGIN}/${trimmed}`;
+}
+
+// Taom obyektidan yoki admin rasmlar xaritasidan rasm URL ini topish
+export function getDishImageUrl(dish, imageMap = {}) {
+  if (!dish) return '';
+  if (typeof dish.image_url === 'string' && dish.image_url) {
+    return resolveMediaUrl(dish.image_url);
+  }
+  if (typeof dish.image === 'string' && dish.image) {
+    return resolveMediaUrl(dish.image);
+  }
+  if (dish.image && typeof dish.image === 'object' && typeof dish.image.image === 'string') {
+    return resolveMediaUrl(dish.image.image);
+  }
+  if (typeof dish.image === 'number' && imageMap[dish.image]) {
+    return resolveMediaUrl(imageMap[dish.image]);
+  }
+  return '';
 }

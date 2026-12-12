@@ -15,6 +15,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: true,
         },
+        '/media': {
+          target: apiTarget,
+          changeOrigin: true,
+          secure: true,
+        },
       },
     },
   };

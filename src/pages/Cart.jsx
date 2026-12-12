@@ -78,6 +78,7 @@ export default function Cart() {
                 >
                   <DishVisual
                     dish={{ id: item.dish, name: item.name }}
+                    imageUrl={item.imageUrl}
                     className="w-20 h-20 rounded-md shrink-0"
                     emojiSize="text-3xl"
                   />

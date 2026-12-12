@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllCategories, getDishes } from '../api/menu';
-import { getAdminDishes } from '../api/admin';
+import { getAdminDishes, getAllAdminImages } from '../api/admin';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { parseApiError } from '../utils/apiErrors';
+import { getDishImageUrl } from '../utils/dishImage';
 import { formatPrice } from '../utils/formatPrice';
 import Layout from '../components/Layout';
 import DishCard from '../components/DishCard';
@@ -23,6 +24,7 @@ export default function Menu() {
   const { showToast } = useToast();
 
   const [categories, setCategories] = useState([]);
+  const [images, setImages] = useState([]);
   const [dishes, setDishes] = useState([]);
   const [totalDishes, setTotalDishes] = useState(0);
   const [page, setPage] = useState(1);
@@ -45,7 +47,7 @@ export default function Menu() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Barcha kategoriyalarni bir marta yuklash
+  // Barcha kategoriyalarni (va staff bo'lsa rasmlarni) bir marta yuklash
   useEffect(() => {
     let ignore = false;
     getAllCategories()
@@ -55,10 +57,19 @@ export default function Menu() {
       .catch(() => {
         // Kategoriyalar yuklanmasa ham menyu ishlashda davom etadi
       });
+
+    if (isStaff) {
+      getAllAdminImages()
+        .then((list) => {
+          if (!ignore) setImages(list);
+        })
+        .catch(() => {});
+    }
+
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [isStaff]);
 
   const categoryMap = useMemo(() => {
     const map = {};
@@ -69,6 +80,16 @@ export default function Menu() {
     });
     return map;
   }, [categories]);
+
+  const imageMap = useMemo(() => {
+    const map = {};
+    images.forEach((img) => {
+      if (img.id !== undefined && img.image) {
+        map[img.id] = img.image;
+      }
+    });
+    return map;
+  }, [images]);
 
   const fetchDishes = useCallback(async () => {
     setLoading(true);
@@ -85,6 +106,38 @@ export default function Menu() {
       setDishes(results);
       setTotalDishes(Array.isArray(data) ? results.length : data.count || 0);
     } catch (err) {
+      // Backendda ?category= filtri eski Category maydoni sababli 500 bersa, mijoz tomonda filtrlash
+      if (selectedCategory && err?.response?.status >= 500) {
+        try {
+          const allDishes = [];
+          let curPage = 1;
+          let hasNext = true;
+          while (hasNext && curPage <= 10) {
+            const pageData = await getDishes({
+              page: curPage,
+              search: debouncedSearch || undefined,
+              ordering: ordering || undefined,
+            });
+            const pageResults = Array.isArray(pageData) ? pageData : pageData.results || [];
+            allDishes.push(...pageResults);
+            if (!Array.isArray(pageData) && pageData.next) {
+              curPage += 1;
+            } else {
+              hasNext = false;
+            }
+          }
+          const filtered = allDishes.filter(
+            (d) => String(d.category ?? d.Category) === String(selectedCategory)
+          );
+          setDishes(filtered);
+          setTotalDishes(filtered.length);
+          return;
+        } catch (fallbackErr) {
+          setError(parseApiError(fallbackErr).message);
+          return;
+        }
+      }
+
       // Agar backendda /api/dishes/ hali ulanmagan (404) bo'lsa va admin kirgan bo'lsa
       if (err?.response?.status === 404 && isStaff) {
         try {
@@ -121,8 +174,10 @@ export default function Menu() {
   };
 
   const handleAddDish = (dish) => {
-    const catName = categoryMap[dish.Category] || '';
-    addItem(dish, catName);
+    const catId = dish.category ?? dish.Category;
+    const catName = categoryMap[catId] || '';
+    const imgUrl = getDishImageUrl(dish, imageMap);
+    addItem(dish, catName, imgUrl);
     showToast(`${dish.name} savatga qo'shildi`);
   };
 
@@ -247,15 +302,19 @@ export default function Menu() {
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                {dishes.map((dish) => (
-                  <DishCard
-                    key={dish.id}
-                    dish={dish}
-                    categoryName={categoryMap[dish.Category]}
-                    onAdd={handleAddDish}
-                    onSelect={setActiveDish}
-                  />
-                ))}
+                {dishes.map((dish) => {
+                  const catId = dish.category ?? dish.Category;
+                  return (
+                    <DishCard
+                      key={dish.id}
+                      dish={dish}
+                      categoryName={categoryMap[catId]}
+                      imageUrl={getDishImageUrl(dish, imageMap)}
+                      onAdd={handleAddDish}
+                      onSelect={setActiveDish}
+                    />
+                  );
+                })}
               </div>
               <Pagination page={page} totalCount={totalDishes} onPageChange={setPage} />
             </>
@@ -286,14 +345,19 @@ export default function Menu() {
       >
         {activeDish && (
           <div className="flex flex-col gap-4">
-            <DishVisual dish={activeDish} className="w-full h-48 rounded-md" emojiSize="text-6xl" />
+            <DishVisual
+              dish={activeDish}
+              imageUrl={getDishImageUrl(activeDish, imageMap)}
+              className="w-full h-48 rounded-md"
+              emojiSize="text-6xl"
+            />
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-label text-label-sm text-light-on-surface-variant">
                   Kategoriya
                 </p>
                 <p className="font-body text-body-lg text-light-on-surface">
-                  {categoryMap[activeDish.Category] || 'Milliy taom'}
+                  {categoryMap[activeDish.category ?? activeDish.Category] || 'Milliy taom'}
                 </p>
               </div>
               <div className="text-right">

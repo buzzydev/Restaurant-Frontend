@@ -1,7 +1,7 @@
 import DishVisual from './DishVisual';
 import { formatPrice } from '../utils/formatPrice';
 
-export default function DishCard({ dish, categoryName, onAdd, onSelect }) {
+export default function DishCard({ dish, categoryName, imageUrl = '', onAdd, onSelect }) {
   return (
     <article className="flex flex-col bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-state-change h-full">
       <button
@@ -10,7 +10,7 @@ export default function DishCard({ dish, categoryName, onAdd, onSelect }) {
         className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary cursor-pointer"
         aria-label={`${dish.name} tafsilotlarini ko'rish`}
       >
-        <DishVisual dish={dish} className="w-full h-44" />
+        <DishVisual dish={dish} imageUrl={imageUrl} className="w-full h-44" />
       </button>
 
       <div className="p-4 flex flex-col gap-3 flex-1 justify-between">
